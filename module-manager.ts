@@ -1,15 +1,13 @@
 import { BaseModule } from "./base-module";
 import { TaskManager } from "./tasks/task-manager";
 import { EventManager } from "./events/event-manager";
+import { CommandManager } from "./commands/command-manager";
 
 export class ModuleManager {
     private knownModules: Map<string, BaseModule> = new Map();
     private taskManager: TaskManager | undefined;
     private eventManager: EventManager | undefined;
-
-    public getEventManager(): EventManager {
-        return this.eventManager ?? (this.eventManager = new EventManager());
-    }
+    private commandManager: CommandManager = new CommandManager();
 
     public registerModule(module: BaseModule): void {
         if (this.knownModules.has(module.getName()))
@@ -34,5 +32,13 @@ export class ModuleManager {
 
     public getTaskManager(): TaskManager {
         return this.taskManager ?? (this.taskManager = new TaskManager());
+    }
+
+    public getCommandManager(): CommandManager {
+        return this.commandManager;
+    }
+
+    public getEventManager(): EventManager {
+        return this.eventManager ?? (this.eventManager = new EventManager());
     }
 }
