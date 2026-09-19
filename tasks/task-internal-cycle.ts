@@ -27,7 +27,7 @@ export class TaskInternalCycle {
                         : task.nextExecutionTick = tick + task.getTimeout();
 
                 } catch (error) {
-                    console.error(`[TaskManager] Error in task #${task.getTaskId()}:`, error);
+                    console.error("[TaskManager] Error in task #" + task.getTaskId() + ":", error);
                 }
             }
         }, 1);

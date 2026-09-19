@@ -5,7 +5,7 @@ export abstract class BaseModule {
 
     private manager: ModuleManager;
 
-    private constructor(manager: ModuleManager) {
+    public constructor(manager: ModuleManager) {
         this.manager = manager;
     }
 
