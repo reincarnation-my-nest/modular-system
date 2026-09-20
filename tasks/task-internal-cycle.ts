@@ -11,14 +11,14 @@ export class TaskInternalCycle {
 
     public static run(): void {
         mc.system.runInterval(() => {
-            const tick = ++TaskInternalCycle.currentTick;
-            const manager = TaskInternalCycle.manager;
+            let tick = ++TaskInternalCycle.currentTick;
+            let manager = TaskInternalCycle.manager;
 
             if (!manager) return;
 
-            const readyTasks = Array.from(manager.getKnownTasks().values())
+            let readyTasks = Array.from(manager.getKnownTasks().values())
                 .filter(task => tick >= task.nextExecutionTick);
-            for (const task of readyTasks) {
+            for (let task of readyTasks) {
                 try {
                     task.execute();
 
