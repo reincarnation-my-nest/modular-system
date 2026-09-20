@@ -18,7 +18,7 @@ export class CommandManager {
                         mandatoryParameters: command.getMandatoryParameters(),
                         optionalParameters: command.getOptionalParameters()
                     },
-                    (origin: CustomCommandOrigin, args: any[]): CustomCommandResult => {
+                    (origin: CustomCommandOrigin, ...args: any[]): CustomCommandResult => {
                         return command.execute(origin, args);
                     }
                 );

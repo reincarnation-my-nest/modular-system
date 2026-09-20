@@ -2,12 +2,14 @@ import { BaseModule } from "./base-module";
 import { TaskManager } from "./tasks/task-manager";
 import { EventManager } from "./events/event-manager";
 import { CommandManager } from "./commands/command-manager";
+import { StorageHelper } from "../storage-system/storage-helper";
 
 export class ModuleManager {
     private knownModules: Map<string, BaseModule> = new Map();
     private taskManager: TaskManager | undefined;
     private eventManager: EventManager | undefined;
     private commandManager: CommandManager = new CommandManager();
+    private storageHelper: StorageHelper = new StorageHelper();
 
     public registerModule(module: BaseModule): void {
         if (this.knownModules.has(module.getName()))
@@ -40,5 +42,9 @@ export class ModuleManager {
 
     public getEventManager(): EventManager {
         return this.eventManager ?? (this.eventManager = new EventManager());
+    }
+
+    public getStorageHelper(): StorageHelper {
+        return this.storageHelper;
     }
 }

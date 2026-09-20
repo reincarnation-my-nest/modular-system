@@ -1,3 +1,4 @@
+import { StorageHelper } from "../storage-system/storage-helper";
 import { ModuleManager } from "./module-manager";
 import { TaskManager } from "./tasks/task-manager";
 
@@ -23,6 +24,15 @@ export abstract class BaseModule {
      */
     public getTaskManager(): TaskManager {
         return this.manager.getTaskManager();
+    }
+
+    /**
+     * @link ModuleManager.getStorageHelper
+     *
+     * @returns StorageHelper
+     */
+    public getStorageHelper(): StorageHelper {
+        return this.manager.getStorageHelper();
     }
 
     public readonly getManager = (): ModuleManager => {
