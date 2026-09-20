@@ -3,6 +3,7 @@ import { TaskManager } from "./tasks/task-manager";
 import { EventManager } from "./events/event-manager";
 import { CommandManager } from "./commands/command-manager";
 import { StorageHelper } from "../storage-system/storage-helper";
+import { FormManager } from "./forms/form-manager";
 
 export class ModuleManager {
     private knownModules: Map<string, BaseModule> = new Map();
@@ -10,6 +11,7 @@ export class ModuleManager {
     private eventManager: EventManager | undefined;
     private commandManager: CommandManager = new CommandManager();
     private storageHelper: StorageHelper = new StorageHelper();
+    private formManager: FormManager = new FormManager();
 
     public registerModule(module: BaseModule): void {
         if (this.knownModules.has(module.getName()))
@@ -46,5 +48,9 @@ export class ModuleManager {
 
     public getStorageHelper(): StorageHelper {
         return this.storageHelper;
+    }
+
+    public getFormManager(): FormManager {
+        return this.formManager;
     }
 }
