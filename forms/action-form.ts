@@ -1,41 +1,71 @@
 import * as mc from "@minecraft/server";
-import { ActionFormData } from "@minecraft/server-ui";
+import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
 import { BaseForm } from "./base-form";
 
+interface ActionFormContext {
+    form: ActionFormData;
+    handlers: Map<number, (player: mc.Player) => void>;
+    buttonCount: number;
+}
+
 export abstract class ActionForm extends BaseForm {
-    private form!: ActionFormData;
-    private buttonHandlers!: Map<number, (player: mc.Player) => void>;
-    private buttonCount = 0;
+    private currentContext: ActionFormContext | null = null;
 
     protected abstract build(player: mc.Player, ...args: any[]): void;
 
+    private getContext(): ActionFormContext {
+        if (!this.currentContext) {
+            throw new Error("[ActionForm] Builder methods can only be called inside build()");
+        }
+        return this.currentContext;
+    }
+
     protected setTitle(title: string): void {
-        this.form.title(title);
+        this.getContext().form.title(title);
     }
 
     protected setBody(body: string): void {
-        this.form.body(body);
+        this.getContext().form.body(body);
     }
 
     protected addButton(text: string, iconPath?: string, onClick?: (player: mc.Player) => void): void {
-        this.form.button(text, iconPath);
+        const ctx = this.getContext();
+        ctx.form.button(text, iconPath);
         if (onClick) {
-            this.buttonHandlers.set(this.buttonCount, onClick);
+            ctx.handlers.set(ctx.buttonCount, onClick);
         }
-        this.buttonCount++;
+        ctx.buttonCount++;
     }
 
     public send(player: mc.Player, ...args: any[]): void {
-        this.form = new ActionFormData();
-        this.buttonHandlers = new Map();
-        this.buttonCount = 0;
+        const ctx: ActionFormContext = {
+            form: new ActionFormData(),
+            handlers: new Map(),
+            buttonCount: 0
+        };
 
-        this.build(player, ...args);
+        this.currentContext = ctx;
+        try {
+            this.build(player, ...args);
+        } finally {
+            this.currentContext = null;
+        }
 
-        this.form.show(player).then(response => {
-            if (response.canceled || response.selection === undefined) return;
+        this.showWithRetry(player, ctx, 0);
+    }
 
-            let handler = this.buttonHandlers.get(response.selection);
+    private showWithRetry(player: mc.Player, ctx: ActionFormContext, attempt: number): void {
+        ctx.form.show(player).then((response) => {
+            if (response.canceled) {
+                if (response.cancelationReason === FormCancelationReason.UserBusy && attempt < 5) {
+                    mc.system.runTimeout(() => this.showWithRetry(player, ctx, attempt + 1), 5);
+                }
+                return;
+            }
+
+            if (response.selection === undefined) return;
+
+            const handler = ctx.handlers.get(response.selection);
             if (handler) {
                 mc.system.run(() => handler(player));
             }
