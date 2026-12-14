@@ -37,6 +37,10 @@ export abstract class BaseCommand {
         return this;
     }
 
+    public getAliases(): string[] {
+        return [];
+    }
+
     public getMandatoryParameters(): ICommandParameter[] { return this.mandatoryParameters; }
     public getOptionalParameters(): ICommandParameter[] { return this.optionalParameters; }
 

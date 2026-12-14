@@ -2,7 +2,7 @@ import * as mc from "@minecraft/server";
 import * as WrappersBlob from "./generated-events";
 import { EventTiming } from "./event-timing.enum";
 
-export type EventName = keyof typeof mc.world.afterEvents & keyof typeof mc.world.beforeEvents;
+export type EventName = keyof typeof mc.world.afterEvents | keyof typeof mc.world.beforeEvents;
 
 interface HandlerMetadata {
     event: EventName;

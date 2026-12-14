@@ -1,4 +1,4 @@
-import { system, CustomCommandOrigin, CustomCommandResult } from "@minecraft/server";
+import { system, CustomCommandOrigin, CustomCommandResult, Player } from "@minecraft/server";
 import { BaseCommand, ICommandParameter, ParamType } from "./base-command";
 import { CommandError } from "./errors/command-error";
 
@@ -12,58 +12,77 @@ export class CommandManager {
 
             for (let command of this.pendingCommands) {
 
-                let processParams = (params: ICommandParameter[]) => {
-                    return params.map(param => {
-                        if (param.enum && param.enum.length > 0) {
-                            let rawCommandName = command.getName();
+                const registerSingleName = (commandName: string) => {
 
-                            let parts = rawCommandName.split(':');
-                            let namespace = parts.length > 1 ? parts[0] : "verzium";
-                            let cleanCommandName = parts.length > 1 ? parts.slice(1).join('_') : rawCommandName;
+                    let processParams = (params: ICommandParameter[]) => {
+                        return params.map(param => {
+                            if (param.enum && param.enum.length > 0) {
+                                let parts = commandName.split(':');
+                                let namespace = parts.length > 1 ? parts[0] : "verzium";
+                                let cleanCommandName = parts.length > 1 ? parts.slice(1).join('_') : commandName;
 
-                            let registryEnumName = `${namespace}:${cleanCommandName}_${param.name}`;
+                                let registryEnumName = `${namespace}:${cleanCommandName}_${param.name}`;
 
-                            event.customCommandRegistry.registerEnum(registryEnumName, param.enum);
+                                event.customCommandRegistry.registerEnum(registryEnumName, param.enum);
+
+                                return {
+                                    name: param.name,
+                                    type: ParamType.Enum,
+                                    enumName: registryEnumName
+                                };
+                            }
 
                             return {
                                 name: param.name,
-                                type: ParamType.Enum,
-                                enumName: registryEnumName
+                                type: param.type
                             };
-                        }
+                        });
+                    };
 
-                        return {
-                            name: param.name,
-                            type: param.type
-                        };
-                    });
+                    let mappedMandatory = processParams(command.getMandatoryParameters());
+                    let mappedOptional = processParams(command.getOptionalParameters());
+
+                    event.customCommandRegistry.registerCommand(
+                        {
+                            name: commandName,
+                            description: command.getDescription(),
+                            permissionLevel: command.getPermissionLevel(),
+                            mandatoryParameters: mappedMandatory as any,
+                            optionalParameters: mappedOptional as any
+                        },
+                        (origin: CustomCommandOrigin, ...args: any[]): CustomCommandResult => {
+                            system.run(() => {
+                                try {
+                                    command.execute(origin, args);
+                                } catch (deferredError) {
+                                    const entity = origin.sourceEntity;
+                                    const isPlayer = entity instanceof Player;
+
+                                    if (deferredError instanceof CommandError) {
+                                        if (isPlayer) {
+                                            entity.sendMessage(deferredError.message);
+                                        } else {
+                                            console.warn(`[CommandManager] Command ${commandName} rejected: ${deferredError.message}`);
+                                        }
+                                    } else {
+                                        console.error(`[CommandManager] Runtime error in command ${commandName}:`, deferredError);
+                                        if (isPlayer) {
+                                            entity.sendMessage("§cВнутренняя ошибка выполнения команды.");
+                                        }
+                                    }
+                                }
+                            });
+
+                            return { status: 0 };
+                        }
+                    );
                 };
 
-                let mappedMandatory = processParams(command.getMandatoryParameters());
-                let mappedOptional = processParams(command.getOptionalParameters());
+                registerSingleName(command.getName());
 
-                event.customCommandRegistry.registerCommand(
-                    {
-                        name: command.getName(),
-                        description: command.getDescription(),
-                        permissionLevel: command.getPermissionLevel(),
-                        mandatoryParameters: mappedMandatory as any,
-                        optionalParameters: mappedOptional as any
-                    },
-                    (origin: CustomCommandOrigin, ...args: any[]): CustomCommandResult => {
-                        try {
-                            let result = command.execute(origin, args);
-                            return { status: result === false ? 0 : 1 };
-                        } catch (error) {
-                            if (error instanceof CommandError) {
-                                return { status: 0, message: error.message };
-                            } else {
-                                console.warn(`[CommandManager] Error in command ${command.getName()}:`, error);
-                                return { status: 0, message: "§cInternal error" };
-                            }
-                        }
-                    }
-                );
+                for (const alias of command.getAliases()) {
+                    registerSingleName(alias);
+                }
             }
 
             this.pendingCommands = [];
