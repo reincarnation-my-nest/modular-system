@@ -1,10 +1,10 @@
-import { TaskType } from "./task-type.enum";
 import { Task } from "./task";
 import { TaskInternalCycle } from "./task-internal-cycle";
 
 export class TaskManager {
-
     private knownTasks: Map<number, Task> = new Map();
+    private nextTaskId: number = 1;
+    private static isCycleRunning: boolean = false;
 
     public constructor() {
         this.init();
@@ -12,13 +12,18 @@ export class TaskManager {
 
     private init(): void {
         TaskInternalCycle.manager = this;
-        TaskInternalCycle.run();
+        if (!TaskManager.isCycleRunning) {
+            TaskInternalCycle.run();
+            TaskManager.isCycleRunning = true;
+        }
     }
 
-    public registerTask(task: Task): void {
-        task.setTaskId(this.knownTasks.size + 1);
+    public registerTask(task: Task): number {
+        const id = this.nextTaskId++;
+        task.setTaskId(id);
         task.nextExecutionTick = TaskInternalCycle.currentTick + task.getTimeout();
-        this.knownTasks.set(task.getTaskId(), task);
+        this.knownTasks.set(id, task);
+        return id;
     }
 
     public unregisterTask(taskId: number): void {
@@ -28,5 +33,4 @@ export class TaskManager {
     public getKnownTasks(): Map<number, Task> {
         return this.knownTasks;
     }
-
 }
