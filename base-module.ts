@@ -1,4 +1,4 @@
-import { StorageHelper } from "../storage-system/storage-helper";
+import { StorageHelper } from "@astro-mc/storage-helper";
 import { ModuleManager } from "./module-manager";
 import { TaskManager } from "./tasks/task-manager";
 

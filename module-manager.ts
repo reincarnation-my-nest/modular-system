@@ -2,7 +2,7 @@ import { BaseModule } from "./base-module";
 import { TaskManager } from "./tasks/task-manager";
 import { EventManager } from "./events/event-manager";
 import { CommandManager } from "./commands/command-manager";
-import { StorageHelper } from "../storage-system/storage-helper";
+import { StorageHelper } from "@astro-mc/storage-helper";
 import { FormManager } from "./forms/form-manager";
 import { Constructor, getInjectMetadata } from "./di/inject";
 
