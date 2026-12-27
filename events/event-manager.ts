@@ -26,7 +26,13 @@ export function EventHandler(options: { timing: EventTiming; event: EventName })
 
 
 export class EventManager {
+    private injector?: (target: any) => void;
+
+    public setInjector(fn: (target: any) => void) { this.injector = fn; }
+
     public registerEvents(listenerInstance: any): void {
+        this.injector?.(listenerInstance);
+
         let targetClass = listenerInstance.constructor;
         let handlers = registeredHandlers.filter(h => h.targetClass === targetClass);
 

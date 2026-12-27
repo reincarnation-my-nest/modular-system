@@ -3,11 +3,15 @@ import { BaseForm } from "./base-form";
 
 export class FormManager {
     private knownForms: Map<string, BaseForm> = new Map();
+    private injector?: (target: any) => void;
+
+    public setInjector(fn: (target: any) => void) { this.injector = fn; }
 
     public registerForm(form: BaseForm): void {
         if (this.knownForms.has(form.getId()))
             console.warn("[FormManager] Form " + form.getId() + " already registered!");
 
+        this.injector?.(form);
         this.knownForms.set(form.getId(), form);
     }
 

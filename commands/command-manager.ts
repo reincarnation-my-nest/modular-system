@@ -5,6 +5,9 @@ import { CommandError } from "./errors/command-error";
 export class CommandManager {
     private pendingCommands: BaseCommand[] = [];
     private isStarted = false;
+    private injector?: (target: any) => void;
+
+    public setInjector(fn: (target: any) => void) { this.injector = fn; }
 
     constructor() {
         system.beforeEvents.startup.subscribe((event) => {
@@ -93,6 +96,8 @@ export class CommandManager {
         if (this.isStarted) {
             throw new Error("[CommandManager] Error: unable to register '" + command.getName() + "' after server start");
         }
+
+        this.injector?.(command);
         this.pendingCommands.push(command);
     }
 }
